@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "execution": "declarative",
+  "id": "ssmcp",
+  "name": "SSMCP",
+  "version": "0.1.0",
+  "description": "Connect Orca agents to your authorized SSMCP devices, files and MCP services through the hosted relay.",
+  "author": { "name": "LIghtJUNction", "url": "https://github.com/LIghtJUNction" },
+  "repository": "https://github.com/LIghtJUNction/ssmcp-orca",
+  "license": "MIT",
+  "homepage": "https://github.com/LIghtJUNction/ssmcp",
+  "engines": { "orca": ">=1.4.276" },
+  "contributes": {
+    "mcpServers": [
+      { "name": "ssmcp", "url": "https://ssmcp.lmm.best/mcp" }
+    ]
+  }
+}
