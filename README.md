@@ -12,6 +12,19 @@ This release contributes the public hosted relay `https://ssmcp.lmm.best/mcp`. T
 
 Ask your Orca agent to use the SSMCP `shell` tool with `ls /_hosts`. Choose an actual listed device and enumerate its mounts with `ls /_hosts/<device>`. You can then read an authorized file or invoke a deliberately published MCP resource. A mounted shell may execute commands on that device; use read-only file mounts unless you intend to grant execution. Orca workspace/agent assignments control which agents see the server; the relay continues to enforce the granted permissions, and human-only actions still require the relay's confirmation.
 
+## Use publisher plugins
+
+Orca consumes the SSMCP resource tree. To add a local MCP integration such as p2mcp or Desktop Commander, run the [SSMCP plugin manager](https://github.com/LIghtJUNction/ssmcp/blob/main/docs/plugins.md) on the publishing device using a build that supports it. Review the preset or a developer manifest, explicitly enable it, and keep the required upstream software running separately. For example:
+
+```bash
+ssmcp plugin search
+ssmcp plugin inspect p2mcp
+ssmcp plugin install p2mcp
+ssmcp plugin enable p2mcp --yes
+```
+
+After the authorized publisher reloads its configuration, an Orca agent can discover the relevant mount with the existing SSMCP `shell` tool (for example, `ls /_hosts/<device>/p2mcp`). The Orca plugin neither installs software nor changes publisher configuration or relay permissions. The original mount authorization still applies.
+
 ## Self-hosted relay
 
 This plugin has a fixed endpoint because Orca's `contributes.mcpServers` manifest does not expose a configurable URL. For a private/self-hosted deployment, add your own HTTPS `/mcp` address as a separate Streamable HTTP server in **Settings → MCP servers**, sign in to your own relay, and disable the hosted plugin server if you don't need it. No private relay address or credential belongs in this repository.
