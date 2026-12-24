@@ -14,7 +14,7 @@ Native [Orca](https://orca.dev/) plugin for [SSMCP](https://github.com/LIghtJUNc
 
 1. Requires Orca `>=1.4.276`.
 2. Install **SSMCP** (`lightjunction.ssmcp`) from Orca Community Plugins, or install directly via Git URL:
-   `https://github.com/LIghtJUNction/ssmcp-orca.git#v0.2.0`
+   `https://github.com/LIghtJUNction/ssmcp-orca.git#v0.2.1`
 3. Open **Settings → MCP servers → From plugins**, sign in via OAuth for the relay(s) you want to use, and enable them for your agents.
 4. Open the **SSMCP Relays** panel in the right sidebar to switch relays, run health checks, or register your own self-hosted `ssmcpd` / Cloudflare Worker relay.
 

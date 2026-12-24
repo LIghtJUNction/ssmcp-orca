@@ -14,7 +14,7 @@
 
 1. 需要 Orca `1.4.276` 或更高版本。
 2. 在 Orca Community Plugins 中搜索并安装 **SSMCP**（`lightjunction.ssmcp`），或通过 Git URL 安装：
-   `https://github.com/LIghtJUNction/ssmcp-orca.git#v0.2.0`
+   `https://github.com/LIghtJUNction/ssmcp-orca.git#v0.2.1`
 3. 进入 **设置 → MCP 服务器 → 来自插件**，对需要使用的中继完成 OAuth 登录并分配给对应 Agent。
 4. 打开右侧边栏 **SSMCP Relays** 面板，即可切换中继、检测健康状态或添加自建中继。
 

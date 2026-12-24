@@ -109,18 +109,23 @@ export function sanitizeRelays(input: unknown): RelayEntry[] {
       typeof rec.mcpServer === 'string' && rec.mcpServer.trim()
         ? rec.mcpServer.trim().slice(0, 64)
         : undefined
-    out.push({
+    const entry: RelayEntry = {
       id,
       name,
       url,
       consoleUrl: consoleUrl ?? deriveConsoleUrl(url),
-      mcpServer,
       builtin: rec.builtin === true,
-    })
+    }
+    if (mcpServer) entry.mcpServer = mcpServer
+    out.push(entry)
   }
   return out.length > 0 ? out : DEFAULT_RELAYS.map((r) => ({ ...r }))
 }
 
 export function resolveActiveRelay(relays: RelayEntry[], activeRelayId: string): RelayEntry {
   return relays.find((r) => r.id === activeRelayId) ?? relays[0] ?? DEFAULT_RELAYS[0]
+}
+
+export function toPlainJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
 }

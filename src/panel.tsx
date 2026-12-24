@@ -102,11 +102,9 @@ async function handleAddRelay() {
   set(busy, true)
   set(errorMsg, null)
   try {
-    const next = (await plugin.request('relays.add', {
-      name,
-      url,
-      consoleUrl: consoleUrl || undefined,
-    })) as RelayState
+    const payload: Record<string, string> = { name, url }
+    if (consoleUrl) payload.consoleUrl = consoleUrl
+    const next = (await plugin.request('relays.add', payload)) as RelayState
     set(relayState, next)
     set(draftName, '')
     set(draftUrl, '')

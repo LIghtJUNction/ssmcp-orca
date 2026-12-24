@@ -5,7 +5,7 @@
   "pluginApi": 1,
   "id": "ssmcp",
   "name": "SSMCP",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Connect Orca agents to authorized SSMCP devices, files, and MCP services with configurable multi-relay switching and live health checks.",
   "author": {
     "name": "LIghtJUNction",

@@ -6,6 +6,7 @@ import {
   resolveActiveRelay,
   sanitizeRelays,
   slugifyRelayId,
+  toPlainJson,
   type RelayEntry,
   type RelayHealth,
   type RelayState,
@@ -65,14 +66,15 @@ async function loadState(orca: OrcaWorkerApi): Promise<RelayState> {
     activeRelayId: active.id,
     health: storedHealth,
   }
-  return state
+  return toPlainJson(state)
 }
 
 async function persistState(orca: OrcaWorkerApi): Promise<void> {
   try {
-    await orca.host.call('storage.set', { key: STORAGE_RELAYS_KEY, value: state.relays })
-    await orca.host.call('storage.set', { key: STORAGE_ACTIVE_KEY, value: state.activeRelayId })
-    await orca.host.call('storage.set', { key: STORAGE_HEALTH_KEY, value: state.health })
+    const clean = toPlainJson(state)
+    await orca.host.call('storage.set', { key: STORAGE_RELAYS_KEY, value: clean.relays })
+    await orca.host.call('storage.set', { key: STORAGE_ACTIVE_KEY, value: clean.activeRelayId })
+    await orca.host.call('storage.set', { key: STORAGE_HEALTH_KEY, value: clean.health })
   } catch (err) {
     orca.log(`storage.set failed: ${String(err)}`)
   }
@@ -110,7 +112,7 @@ async function syncStatusBar(orca: OrcaWorkerApi): Promise<void> {
 
 function broadcast(orca: OrcaWorkerApi): void {
   try {
-    orca.panels.post('relays.changed', state)
+    orca.panels.post('relays.changed', toPlainJson(state))
   } catch {
     // No open panels.
   }
@@ -129,14 +131,15 @@ async function probeRelay(relay: RelayEntry): Promise<RelayHealth> {
     })
     const latencyMs = Math.max(1, Date.now() - started)
     const ok = resp.status >= 200 && resp.status < 500
-    return {
+    const health: RelayHealth = {
       relayId: relay.id,
       ok,
       status: resp.status,
       latencyMs,
       checkedAt: Date.now(),
-      error: ok ? undefined : `HTTP ${resp.status}`,
     }
+    if (!ok) health.error = `HTTP ${resp.status}`
+    return toPlainJson(health)
   } catch (err) {
     const latencyMs = Math.max(1, Date.now() - started)
     return {
@@ -171,7 +174,7 @@ async function selectRelay(orca: OrcaWorkerApi, id: string, notify = false): Pro
       // Optional notification permission.
     }
   }
-  return state
+  return toPlainJson(state)
 }
 
 export default async function activate(orca: OrcaWorkerApi) {
@@ -182,7 +185,7 @@ export default async function activate(orca: OrcaWorkerApi) {
   orca.panels.handle('relays.getState', async () => {
     await loadState(orca)
     await syncStatusBar(orca)
-    return state
+    return toPlainJson(state)
   })
 
   orca.panels.handle('relays.select', async (input: unknown) => {
@@ -224,7 +227,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     await persistState(orca)
     await syncStatusBar(orca)
     broadcast(orca)
-    return state
+    return toPlainJson(state)
   })
 
   orca.panels.handle('relays.remove', async (input: unknown) => {
@@ -234,7 +237,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     }
     const nextRelays = state.relays.filter((r) => r.id !== id)
     if (nextRelays.length === state.relays.length) {
-      return state
+      return toPlainJson(state)
     }
     const nextHealth = { ...state.health }
     delete nextHealth[id]
@@ -247,7 +250,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     await persistState(orca)
     await syncStatusBar(orca)
     broadcast(orca)
-    return state
+    return toPlainJson(state)
   })
 
   orca.panels.handle('relays.resetDefaults', async () => {
@@ -259,7 +262,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     await persistState(orca)
     await syncStatusBar(orca)
     broadcast(orca)
-    return state
+    return toPlainJson(state)
   })
 
   orca.panels.handle('relays.checkHealth', async (input: unknown) => {
@@ -277,7 +280,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     await persistState(orca)
     await syncStatusBar(orca)
     broadcast(orca)
-    return state
+    return toPlainJson(state)
   })
 
   orca.commands.register('ssmcp.switchNextRelay', async () => {
@@ -307,7 +310,7 @@ export default async function activate(orca: OrcaWorkerApi) {
     } catch {
       // Optional notification permission.
     }
-    return health
+    return toPlainJson(health)
   })
 }
 
