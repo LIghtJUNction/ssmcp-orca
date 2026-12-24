@@ -1,19 +1,109 @@
 {
   "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
   "manifestVersion": 2,
-  "execution": "declarative",
+  "execution": "trusted-worker",
+  "pluginApi": 1,
   "id": "ssmcp",
   "name": "SSMCP",
-  "version": "0.1.0",
-  "description": "Connect Orca agents to your authorized SSMCP devices, files and MCP services through the hosted relay.",
-  "author": { "name": "LIghtJUNction", "url": "https://github.com/LIghtJUNction" },
+  "version": "0.2.0",
+  "description": "Connect Orca agents to authorized SSMCP devices, files, and MCP services with configurable multi-relay switching and live health checks.",
+  "author": {
+    "name": "LIghtJUNction",
+    "url": "https://github.com/LIghtJUNction"
+  },
   "repository": "https://github.com/LIghtJUNction/ssmcp-orca",
   "license": "MIT",
   "homepage": "https://github.com/LIghtJUNction/ssmcp",
-  "engines": { "orca": ">=1.4.276" },
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "SSMCP for Orca showing the multi-relay switcher and live status"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-relays.png",
+      "alt": "Orca workspace with the SSMCP Relays right-sidebar panel",
+      "caption": "Switch relays, check latency, and add self-hosted SSMCP endpoints"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "notifications:show"
+    }
+  ],
   "contributes": {
     "mcpServers": [
-      { "name": "ssmcp", "url": "https://ssmcp.lmm.best/mcp" }
+      {
+        "name": "ssmcp",
+        "url": "https://ssmcp.lmm.best/mcp"
+      },
+      {
+        "name": "ssmcp-api",
+        "url": "https://api.lmm.best/mcp"
+      }
+    ],
+    "panels": [
+      {
+        "id": "relays",
+        "title": "SSMCP Relays",
+        "icon": {
+          "path": "M11.9,33.95L48.77,8.14C52.86,5.27 56.47,5.19 60.4,7.32L70.48,11.25Q76.37,14.44 70.64,18.46L32.14,45.41C26.41,49.43 32.14,57.62 37.88,53.61L65.73,34.1C71.46,30.09 76.21,31.65 82.11,34.84L89.98,39.1C98.42,44.18 99.56,58.02 88.1,66.05L51.23,91.86C47.14,94.73 43.53,94.81 39.6,92.68L29.52,88.75Q23.63,85.56 29.36,81.54L67.86,54.59C73.59,50.57 67.86,42.38 62.12,46.39L34.27,65.9C28.54,69.91 23.79,68.35 17.89,65.16L10.02,60.9C1.58,55.82 0.44,41.98 11.9,33.95Z",
+          "viewBox": "0 0 100 100",
+          "mode": "fill"
+        },
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "active-relay",
+        "text": "SSMCP: Primary",
+        "icon": "cloud",
+        "tone": "neutral",
+        "tooltip": "Active SSMCP relay — click to cycle to the next relay",
+        "command": "ssmcp.switchNextRelay"
+      }
+    ],
+    "commands": [
+      {
+        "id": "ssmcp.switchNextRelay",
+        "title": "SSMCP: Switch to Next Relay",
+        "when": "global"
+      },
+      {
+        "id": "ssmcp.checkHealth",
+        "title": "SSMCP: Check Active Relay Health",
+        "when": "global"
+      }
+    ],
+    "settings": [
+      {
+        "key": "activeRelayId",
+        "title": "Active Relay ID",
+        "description": "ID of the currently selected SSMCP relay (e.g. primary, lmm-api, or a custom relay ID).",
+        "type": "string",
+        "default": "primary",
+        "placeholder": "primary"
+      },
+      {
+        "key": "relays",
+        "title": "Relay List (JSON)",
+        "description": "JSON array of SSMCP relays ({ id, name, url, consoleUrl? }). You can also manage relays visually in the SSMCP Relays sidebar panel.",
+        "type": "string",
+        "multiline": true,
+        "default": "[\n  {\n    \"id\": \"primary\",\n    \"name\": \"SSMCP Primary\",\n    \"url\": \"https://ssmcp.lmm.best/mcp\",\n    \"consoleUrl\": \"https://ssmcp.lmm.best/account/mounts\",\n    \"mcpServer\": \"ssmcp\",\n    \"builtin\": true\n  },\n  {\n    \"id\": \"lmm-api\",\n    \"name\": \"LMM API Hosted\",\n    \"url\": \"https://api.lmm.best/mcp\",\n    \"consoleUrl\": \"https://api.lmm.best/ssmcp/mounts\",\n    \"mcpServer\": \"ssmcp-api\",\n    \"builtin\": true\n  }\n]"
+      }
     ]
   }
 }
